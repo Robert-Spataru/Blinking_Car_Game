@@ -1,0 +1,1 @@
+# Flask app for MJPEG streaming
