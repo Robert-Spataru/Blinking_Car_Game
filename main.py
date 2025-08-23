@@ -10,13 +10,13 @@ def sig_handler(signum, frame):
     
 def main():
     signal.signal(signal.SIGINT, sig_handler)
-    eye_tracker = EyeTracker()
-    eye_data_generator = eye_tracker.run()
+    # eye_tracker = EyeTracker()
+    # eye_data_generator = eye_tracker.run()
     game = CarGame()
     game.run()
     try:
         while game.running == True:
-            pass
+            continue
             # game_data = next(eye_data_generator)
             # if game_data:
             #     print(game_data)

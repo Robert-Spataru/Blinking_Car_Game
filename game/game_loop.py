@@ -3,6 +3,7 @@ from game.road import Road
 from game.obstacle import Obstacle
 from game.car import Car
 from random import randint
+from face_tracking.eye_tracker import EyeTracker
 
 
 class CarGame:
@@ -46,8 +47,28 @@ class CarGame:
                     self.dx = 0
                     self.dy = 0
 
-    def get_face_input(self):
-        pass
+    def handle_face_input(self, eye_data_generator):
+        # game data
+        # "steering": steering,            # -1 (left) → +1 (right)
+        # "vertical": vertical_control,    # -1 (down) → +1 (up)
+        # "blink": average_blink,          # 0 to 1 (brake trigger)
+        # "eyebrow_raise": eyebrow_raise,  # 0 to 1 (boost trigger)
+        # "eyebrow_furrow": eyebrow_furrow,# 0 to 1 (stress/brake)
+        # "smile": mouth_smile             # 0 to 1 (special trigger)
+        game_data = next(eye_data_generator)
+        # if game_data:
+        #     print(game_data)
+        
+        # start with horizontal and vertical steering first
+        if game_data is None:
+            dx = 0
+            dy = 0
+        else:
+            dx = game_data["steering"]
+            dy = game_data["vertical"]
+        self.dx = dx
+        self.dy = dy
+        
     
     def spawn_obstacles(self):
         obstacle_width = 30
@@ -62,6 +83,8 @@ class CarGame:
         self.obstacles.add(obstacle)
         
     def run(self):
+        eye_tracker = EyeTracker()
+        eye_data_generator = eye_tracker.run()
         while self.running:
             # --- time step ---
             self.dt = self.clock.tick(60) / 1000  
@@ -75,7 +98,8 @@ class CarGame:
                 self.spawn_interval = max(self.min_spawn_interval, self.spawn_interval - self.spawn_acceleration)
 
             # --- input ---
-            self.handle_keyboard_input()
+            #self.handle_keyboard_input()
+            self.handle_face_input(eye_data_generator)
             
             # --- update ---
             self.car.update(self.dx, self.dy, self.dt)
@@ -104,3 +128,10 @@ class CarGame:
             self.screen.blit(debug_text, (10, 10))
             
             pg.display.flip()
+
+# def main():
+#     game = CarGame()
+#     game.run()
+    
+# if __name__ == "__main__":
+#     main()
